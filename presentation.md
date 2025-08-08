@@ -29,9 +29,11 @@ style: |
 ---
 
 # Rate Limiting: Protecting Your APIs
+
 ## A Comprehensive Guide to Implementation Strategies
 
 ### Huseyin Babal
+
 ### Date: August 2, 2025
 
 ---
@@ -56,6 +58,7 @@ style: |
 Rate limiting is a technique used to control the amount of incoming requests to an API or service within a specific time window.
 
 ## Key Concepts:
+
 - **Throttling**: Slowing down requests
 - **Request quotas**: Maximum allowed requests
 - **Time windows**: Period for counting requests
@@ -66,12 +69,14 @@ Rate limiting is a technique used to control the amount of incoming requests to 
 # Why Rate Limiting Matters
 
 ## Protection Against:
+
 - **DoS/DDoS attacks**
 - **API abuse**
 - **Resource exhaustion**
 - **Cost overruns**
 
 ## Benefits:
+
 - **Service availability**
 - **Fair resource usage**
 - **Performance optimization**
@@ -82,9 +87,13 @@ Rate limiting is a technique used to control the amount of incoming requests to 
 # Rate Limiting Algorithms
 
 ## 1. Token Bucket
+
 ## 2. Leaky Bucket
+
 ## 3. Fixed Window Counter
+
 ## 4. Sliding Window Log
+
 ## 5. Sliding Window Counter
 
 ---
@@ -107,6 +116,7 @@ Rate limiting is a technique used to control the amount of incoming requests to 
 ```
 
 ## Characteristics:
+
 - Allows **burst traffic**
 - **Smooth rate limiting**
 - **Self-replenishing**
@@ -131,6 +141,7 @@ Rate limiting is a technique used to control the amount of incoming requests to 
 ```
 
 ## Characteristics:
+
 - **Constant output rate**
 - **Queue overflow protection**
 - **Traffic shaping**
@@ -150,6 +161,7 @@ Window 1      Window 2      Window 3
 ```
 
 ## Characteristics:
+
 - **Simple implementation**
 - **Memory efficient**
 - **Burst at window boundaries**
@@ -174,6 +186,7 @@ Limit: 10 requests ✓
 ```
 
 ## Characteristics:
+
 - **Precise tracking**
 - **No boundary issues**
 - **Memory intensive**
@@ -194,6 +207,7 @@ Limit: 100 ✓
 ```
 
 ## Characteristics:
+
 - **Good approximation**
 - **Memory efficient**
 - **Smooth rate limiting**
@@ -202,13 +216,13 @@ Limit: 100 ✓
 
 # Algorithm Comparison
 
-| Algorithm | Accuracy | Memory | Burst Handling | Implementation |
-|-----------|----------|--------|----------------|----------------|
-| Token Bucket | High | Low | Excellent | Medium |
-| Leaky Bucket | High | Medium | Good | Medium |
-| Fixed Window | Low | Low | Poor | Easy |
-| Sliding Window Log | Perfect | High | Excellent | Hard |
-| Sliding Window Counter | Good | Low | Good | Medium |
+| Algorithm              | Accuracy | Memory | Burst Handling | Implementation |
+| ---------------------- | -------- | ------ | -------------- | -------------- |
+| Token Bucket           | High     | Low    | Excellent      | Medium         |
+| Leaky Bucket           | High     | Medium | Good           | Medium         |
+| Fixed Window           | Low      | Low    | Poor           | Easy           |
+| Sliding Window Log     | Perfect  | High   | Excellent      | Hard           |
+| Sliding Window Counter | Good     | Low    | Good           | Medium         |
 
 ---
 
@@ -217,6 +231,7 @@ Limit: 100 ✓
 Bucket4j is a Java rate-limiting library based on token-bucket algorithm.
 
 ## Key Features:
+
 - **Thread-safe**
 - **Multiple storage backends** (In-memory, Redis, Hazelcast)
 - **Flexible configuration**
@@ -249,15 +264,18 @@ if (bucket.tryConsume(1)) {
 # Spring Boot Integration Approaches
 
 ## 1. **Application-Level Rate Limiting**
+
 - Bucket4j with Spring Boot
 - Custom filters/interceptors
 - In-memory or distributed storage
 
 ## 2. **Infrastructure-Level Rate Limiting**
+
 - Kubernetes Ingress Controller
 - Load balancer configuration
 
 ## 3. **API Gateway Rate Limiting**
+
 - Tyk, Kong, AWS API Gateway
 - Centralized policy management
 
@@ -266,6 +284,7 @@ if (bucket.tryConsume(1)) {
 # Spring Boot + Bucket4j Implementation
 
 ## Recommended Approach - Spring Boot Starter:
+
 ```xml
 <dependency>
     <groupId>com.giffing.bucket4j.spring.boot.starter</groupId>
@@ -275,6 +294,7 @@ if (bucket.tryConsume(1)) {
 ```
 
 ## Alternative - Core Dependencies:
+
 ```xml
 <dependency>
     <groupId>com.github.vladimir-bukhtoyarov</groupId>
@@ -313,16 +333,16 @@ bucket4j:
 ```java
 @Service
 public class BucketService {
-    
+
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
-    
+
     public Bucket getBucket(String clientId) {
         return buckets.computeIfAbsent(clientId, this::createBucket);
     }
-    
+
     private Bucket createBucket(String clientId) {
         return Bucket4j.builder()
-            .addLimit(Bandwidth.classic(100, 
+            .addLimit(Bandwidth.classic(100,
                 Refill.intervally(100, Duration.ofMinutes(1))))
             .build();
     }
@@ -334,6 +354,7 @@ public class BucketService {
 # Kubernetes Ingress Controller Rate Limiting
 
 ## NGINX Ingress Controller Annotations (2025):
+
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -346,16 +367,16 @@ metadata:
     nginx.ingress.kubernetes.io/limit-whitelist: "10.0.0.0/24"
 spec:
   rules:
-  - host: api.example.com
-    http:
-      paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: spring-app
-            port:
-              number: 8080
+    - host: api.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: spring-app
+                port:
+                  number: 8080
 ```
 
 ---
@@ -370,13 +391,13 @@ metadata:
     # Request rate limiting
     nginx.ingress.kubernetes.io/limit-rpm: "100"
     nginx.ingress.kubernetes.io/limit-rps: "5"
-    
+
     # Connection limiting
     nginx.ingress.kubernetes.io/limit-connections: "20"
-    
+
     # Burst control
     nginx.ingress.kubernetes.io/limit-burst-multiplier: "5"
-    
+
     # Whitelist trusted IPs
     nginx.ingress.kubernetes.io/limit-whitelist: "10.0.0.0/8,192.168.0.0/16"
 ```
@@ -388,6 +409,7 @@ metadata:
 Tyk is an open-source API Gateway with built-in rate limiting capabilities.
 
 ## Key Features:
+
 - **Multiple rate limiting algorithms**
 - **Per-key rate limiting**
 - **GraphQL support**
@@ -433,11 +455,11 @@ tyk-gateway:
     rpc:
       rpcSecret: "your-rpc-secret"
     secret: "your-gateway-secret"
-    
+
 tyk-dashboard:
   dashboard:
     adminSecret: "your-admin-secret"
-    
+
 # GitOps sync configuration
 sync:
   enabled: true
@@ -451,30 +473,33 @@ sync:
 
 # Comparison: Application vs Infrastructure vs Gateway
 
-| Aspect | Application (Bucket4j) | Infrastructure (K8s) | Gateway (Tyk) |
-|--------|------------------------|---------------------|---------------|
-| **Granularity** | High | Medium | High |
-| **Performance** | Good | Excellent | Good |
-| **Flexibility** | High | Low | High |
-| **Maintenance** | High | Low | Medium |
-| **Scalability** | Medium | High | High |
-| **Cost** | Low | Low | Medium |
+| Aspect          | Application (Bucket4j) | Infrastructure (K8s) | Gateway (Tyk) |
+| --------------- | ---------------------- | -------------------- | ------------- |
+| **Granularity** | High                   | Medium               | High          |
+| **Performance** | Good                   | Excellent            | Good          |
+| **Flexibility** | High                   | Low                  | High          |
+| **Maintenance** | High                   | Low                  | Medium        |
+| **Scalability** | Medium                 | High                 | High          |
+| **Cost**        | Low                    | Low                  | Medium        |
 
 ---
 
 # When to Use Each Approach
 
 ## **Application-Level (Bucket4j)**
+
 - Complex business logic
 - Fine-grained control
 - Custom rate limiting rules
 
 ## **Infrastructure-Level (K8s Ingress)**
+
 - Simple rate limiting
 - High performance requirements
 - Uniform policies
 
 ## **API Gateway (Tyk)**
+
 - Multiple services
 - Centralized management
 - Advanced features needed
@@ -484,16 +509,19 @@ sync:
 # Performance Considerations
 
 ## **Latency Impact:**
+
 - Application: ~1-2ms overhead
-- Infrastructure: ~0.1-0.5ms overhead  
+- Infrastructure: ~0.1-0.5ms overhead
 - Gateway: ~2-5ms overhead
 
 ## **Throughput:**
+
 - Application: Depends on algorithm
 - Infrastructure: Minimal impact
 - Gateway: Gateway-dependent
 
 ## **Memory Usage:**
+
 - Application: Algorithm-dependent
 - Infrastructure: Minimal
 - Gateway: Moderate
@@ -503,12 +531,14 @@ sync:
 # Monitoring and Observability
 
 ## **Metrics to Track:**
+
 - Request rate
 - Rate limit hits
 - Error rates
 - Response times
 
 ## **Tools:**
+
 - Prometheus + Grafana
 - Application metrics
 - Infrastructure monitoring
@@ -519,12 +549,14 @@ sync:
 # Best Practices
 
 ## **Design Principles:**
+
 - **Start simple, evolve complexity**
 - **Consider client experience**
 - **Plan for scale**
 - **Monitor and alert**
 
 ## **Implementation:**
+
 - **Use appropriate algorithms**
 - **Handle edge cases**
 - **Provide clear error messages**
@@ -535,11 +567,13 @@ sync:
 # Common Pitfalls
 
 ## **Technical Issues:**
+
 - **Race conditions** in distributed systems
 - **Clock synchronization** problems
 - **Memory leaks** in long-running applications
 
 ## **Business Issues:**
+
 - **Over-restrictive limits**
 - **Poor user experience**
 - **Inadequate monitoring**
@@ -549,11 +583,13 @@ sync:
 # Security Considerations
 
 ## **Attack Vectors:**
+
 - **Distributed attacks**
 - **Rate limit bypass**
 - **Resource exhaustion**
 
 ## **Mitigation:**
+
 - **Multiple layers of protection**
 - **Proper client identification**
 - **Anomaly detection**
@@ -582,7 +618,7 @@ sync:
 ## What We'll Demonstrate:
 
 1. **Spring Boot Application** with Bucket4j rate limiting
-2. **Kubernetes Ingress Controller** rate limiting  
+2. **Kubernetes Ingress Controller** rate limiting
 3. **Tyk API Gateway** with GitOps configuration
 4. **Performance comparison** between approaches
 5. **Monitoring and metrics** collection
@@ -596,10 +632,11 @@ Let's see rate limiting in action! 🚀
 ## Questions & Discussion
 
 ### Resources:
-- **Bucket4j**: https://github.com/vladimir-bukhtoyarov/bucket4j
+
+- **Bucket4j**: https://github.com/bucket4j/bucket4j
 - **Tyk**: https://tyk.io/
 - **Demo Repository**: Available in README.md
 
 ### Contact:
-- **GitHub**: Your repository
-- **Email**: Your email
+
+- **GitHub**: https://github.com/huseyinbabal

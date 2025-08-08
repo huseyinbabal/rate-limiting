@@ -1,0 +1,78 @@
+server:
+  port: 8080
+
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  main:
+    allow-bean-definition-overriding: true
+  application:
+    name: rate-limiting-demo
+
+bucket4j:
+  enabled: true
+  cache-to-use: redis-redisson
+  filters:
+    - cache-name: rate-limiting-buckets
+      filter-method: servlet
+      filter-order: 1
+      url: "^(?!/actuator).*"
+      metrics:
+        tags:
+          - key: IP
+            expression: getRemoteAddr()
+            types: REJECTED_COUNTER
+          - key: API_KEY
+            expression: "getHeader('X-API-Key') != null ? getHeader('X-API-Key') : 'anonymous'"
+          - key: PLAN_TYPE
+            expression: "getHeader('X-Plan-Type') != null ? getHeader('X-Plan-Type') : 'basic'"
+          - key: URL
+            expression: getRequestURI()
+      rate-limits:
+        - execute-condition: "getHeader('X-API-Key') != null && getHeader('X-Plan-Type') == 'premium'"
+          cache-key: "getHeader('X-API-Key')"
+          bandwidths:
+            - capacity: 100
+              time: 1
+              unit: minutes
+              refill-speed: interval
+        - execute-condition: "getHeader('X-API-Key') != null && getHeader('X-Plan-Type') != 'premium'"
+          cache-key: "getHeader('X-API-Key')"
+          bandwidths:
+            - capacity: 10
+              time: 1
+              unit: minutes
+              refill-speed: interval
+        - cache-key: getRemoteAddr()
+          bandwidths:
+            - capacity: 5
+              time: 1
+              unit: minutes
+              refill-speed: interval
+  
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,bucket4j
+  endpoint:
+    health:
+      show-details: always
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+logging:
+  level:
+    com.example.ratelimitingdemo: DEBUG
+    com.giffing.bucket4j.spring.boot.starter: DEBUG
+    root: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"

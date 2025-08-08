@@ -1,0 +1,137 @@
+{
+  "basic-plan": {
+    "_id": "basic-plan",
+    "id": "basic-plan",
+    "name": "Basic Plan",
+    "org_id": "default",
+    "rate": 10,
+    "per": 60,
+    "quota_max": 1000,
+    "quota_renews": 1577836800,
+    "quota_remaining": 1000,
+    "quota_renewal_rate": 86400,
+    "access_rights": {
+      "spring-api-rate-limited": {
+        "api_name": "Rate Limited Spring API",
+        "api_id": "spring-api-rate-limited",
+        "versions": ["v1"],
+        "allowed_urls": [],
+        "restricted_types": [],
+        "limit": {
+          "rate": 10,
+          "per": 60,
+          "throttle_interval": 0,
+          "throttle_retry_limit": 0,
+          "max_query_depth": 0,
+          "quota_max": 1000,
+          "quota_renews": 1577836800,
+          "quota_remaining": 1000,
+          "quota_renewal_rate": 86400,
+          "set_by_policy": true
+        }
+      }
+    },
+    "hmac_enabled": false,
+    "active": true,
+    "is_inactive": false,
+    "date_created": "2024-01-01T00:00:00.000Z",
+    "tags": ["basic", "starter"],
+    "key_expires_in": 0,
+    "partitions": {
+      "quota": false,
+      "rate_limit": false,
+      "acl": false
+    },
+    "last_updated": "2024-01-01T00:00:00.000Z"
+  },
+  "premium-plan": {
+    "_id": "premium-plan",
+    "id": "premium-plan", 
+    "name": "Premium Plan",
+    "org_id": "default",
+    "rate": 100,
+    "per": 60,
+    "quota_max": 10000,
+    "quota_renews": 1577836800,
+    "quota_remaining": 10000,
+    "quota_renewal_rate": 86400,
+    "access_rights": {
+      "spring-api-rate-limited": {
+        "api_name": "Rate Limited Spring API",
+        "api_id": "spring-api-rate-limited",
+        "versions": ["v1"],
+        "allowed_urls": [],
+        "restricted_types": [],
+        "limit": {
+          "rate": 100,
+          "per": 60,
+          "throttle_interval": 0,
+          "throttle_retry_limit": 0,
+          "max_query_depth": 0,
+          "quota_max": 10000,
+          "quota_renews": 1577836800,
+          "quota_remaining": 10000,
+          "quota_renewal_rate": 86400,
+          "set_by_policy": true
+        }
+      }
+    },
+    "hmac_enabled": false,
+    "active": true,
+    "is_inactive": false,
+    "date_created": "2024-01-01T00:00:00.000Z",
+    "tags": ["premium", "professional"],
+    "key_expires_in": 0,
+    "partitions": {
+      "quota": false,
+      "rate_limit": false,
+      "acl": false
+    },
+    "last_updated": "2024-01-01T00:00:00.000Z"
+  },
+  "enterprise-plan": {
+    "_id": "enterprise-plan",
+    "id": "enterprise-plan",
+    "name": "Enterprise Plan", 
+    "org_id": "default",
+    "rate": 1000,
+    "per": 60,
+    "quota_max": 100000,
+    "quota_renews": 1577836800,
+    "quota_remaining": 100000,
+    "quota_renewal_rate": 86400,
+    "access_rights": {
+      "spring-api-rate-limited": {
+        "api_name": "Rate Limited Spring API",
+        "api_id": "spring-api-rate-limited",
+        "versions": ["v1"],
+        "allowed_urls": [],
+        "restricted_types": [],
+        "limit": {
+          "rate": 1000,
+          "per": 60,
+          "throttle_interval": 0,
+          "throttle_retry_limit": 0,
+          "max_query_depth": 0,
+          "quota_max": 100000,
+          "quota_renews": 1577836800,
+          "quota_remaining": 100000,
+          "quota_renewal_rate": 86400,
+          "set_by_policy": true
+        }
+      }
+    },
+    "hmac_enabled": false,
+    "active": true,
+    "is_inactive": false,
+    "date_created": "2024-01-01T00:00:00.000Z",
+    "tags": ["enterprise", "unlimited"],
+    "key_expires_in": 0,
+    "partitions": {
+      "quota": false,
+      "rate_limit": false,
+      "acl": false
+    },
+    "last_updated": "2024-01-01T00:00:00.000Z"
+  }
+}

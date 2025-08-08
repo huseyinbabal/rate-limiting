@@ -1,0 +1,71 @@
+tyk-gateway:
+  gateway:
+    image:
+      repository: tykio/tyk-gateway
+      tag: v5.5.0
+    
+    rpc:
+      rpcSecret: "your-super-secret-rpc-key"
+      connString: "tyk-dashboard:9091"
+    
+    secret: "your-super-secret-key"
+    
+    service:
+      type: NodePort
+      port: 8080
+      nodePort: 30080
+    
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "200m"
+      limits:
+        memory: "512Mi"
+        cpu: "500m"
+
+tyk-dashboard:
+  dashboard:
+    image:
+      repository: tykio/tyk-dashboard
+      tag: v5.5.0
+    
+    adminSecret: "your-admin-secret-key"
+    
+    database:
+      type: "mongo"
+      connectionString: "mongodb://tyk-mongo:27017/tyk_analytics"
+    
+    service:
+      type: NodePort
+      port: 3000
+      nodePort: 30300
+    
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "200m"
+      limits:
+        memory: "512Mi"
+        cpu: "500m"
+
+tyk-pump:
+  pump:
+    image:
+      repository: tykio/tyk-pump
+      tag: v1.11.0
+    
+    backend:
+      - "mongo"
+    
+    mongo:
+      mongoURL: "mongodb://tyk-mongo:27017/tyk_analytics"
+    
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "100m"
+      limits:
+        memory: "256Mi"
+        cpu: "200m"
+
+# MongoDB configuration is handled in setup-tyk.sh with ARM64-compatible image
